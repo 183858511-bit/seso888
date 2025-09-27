@@ -1,0 +1,65 @@
+
+<%
+
+  // 该模板修复：不要引用未传入的 `result`，并支持展示匹配用户列表与已选中的 targetUser
+
+  const qval = (typeof q !== 'undefined') ? String(q) : '';
+
+  const infoHtml = error ? `<div class="notice" style="background:#fef2f2;color:#991b1b">${error}</div>` : '';
+
+  const curHtml = (typeof targetUser !== 'undefined' && targetUser && targetUser.payout_qrcode_path)
+
+    ? `<div class="help">当前已绑定收款码：</div><div><img src="${targetUser.payout_qrcode_path}" style="max-width:220px;border:1px solid #e5e7eb;border-radius:6px"/></div>`
+
+    : `<div class="help">当前未绑定收款码。</div>`;
+
+  const uploadHtml = (typeof targetUser !== 'undefined' && targetUser)
+
+    ? `<form method="post" action="/admin/user-qrcode" enctype="multipart/form-data" class="form-row">
+
+         <input type="hidden" name="q" value="${targetUser.id}" />
+
+         <label>上传新的收款码（PNG/JPG，≤2MB）</label>
+
+         <input type="file" name="qrcode" accept="image/png,image/jpeg" required />
+
+         <div class="form-row"><button class="btn btn-primary" type="submit">替换</button></div>
+
+       </form>`
+
+    : '';
+
+  const body = `
+
+    <div class="toolbar"><a class="btn" href="/admin">返回</a></div>
+
+    <div class="card" style="margin-top:12px;max-width:860px">
+
+      <div class="section-title">替换用户收款码</div>
+
+      ${infoHtml}
+
+      <form method="get" action="/admin/user-qrcode" class="form-row">
+
+        <label>用户ID或用户名</label>
+
+        <input type="text" name="q" value="${qval}" placeholder="输入用户ID或用户名" />
+
+        <div class="form-row"><button class="btn btn-primary" type="submit">查询</button></div>
+
+      </form>
+
+      ${Array.isArray(users) && users.length ? `<div class="section-title" style="margin-top:10px">匹配用户</div><ul>` + users.map(u=>`<li>${u.username}（ID: ${u.id}） <a href="/admin/user-qrcode?q=${u.id}">选择</a></li>`).join('') + `</ul>` : ''}
+
+      ${typeof targetUser !== 'undefined' && targetUser ? `<div class="section-title" style="margin-top:10px">用户：<strong>${targetUser.username}</strong>（ID: ${targetUser.id}）</div>${curHtml}${uploadHtml}` : ''}
+
+    </div>
+
+  `;
+
+%>
+
+<% title = '替换用户收款码'; %>
+
+<%- include('_layout', { title, body, site, user, noCard: true }) %>
+
